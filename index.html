@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es" class="overflow-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El CIO como arquitecto de plataformas - CIO Summit 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Corporate Strategy (Dark Mode) -->
+    <!-- Application Structure Plan: The application is an extended, full-screen, cinematic slideshow for a 40-minute talk. The structure is expanded to 19 slides covering Intro, The "Why", The "How" (with individual slides per pillar), and The "Proof" (expanded case study). All navigation is via keyboard, with the "Google Earth" camera flight between each of the 19 distinct scenes. -->
+    <!-- Visualization & Content Choices: The core visualization methods remain (HTML diagrams, Chart.js), but are now spread across more slides to allow for a deeper narrative. Each of the 4 Pillars now gets its own dedicated slide/scene for focused explanation. The Case Study is broken into Challenge, Solution, and Results slides for better storytelling. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000; /* Deep space black */
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+            transform: scale(0.95);
+            visibility: hidden;
+            padding: 2rem;
+        }
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+            visibility: visible;
+        }
+        .slide.exit {
+            opacity: 0;
+            transform: scale(1.05);
+        }
+        .nav-link.active {
+            color: #3b82f6; /* text-blue-500 */
+            font-weight: 700;
+        }
+        .text-shadow {
+            text-shadow: 0px 2px 10px rgba(0, 0, 0, 0.7);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .animated-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .slide.active .animated-element {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .placeholder-text {
+            color: #facc15; /* text-yellow-400 */
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="bg-black/30 backdrop-blur-lg fixed top-0 left-0 right-0 z-50 shadow-md shadow-black/20">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="font-bold text-xl text-white">
+                2Win <span class="text-blue-500">Consulting</span>
+            </div>
+            <ul id="nav-links" class="hidden md:flex space-x-8">
+                <li><a href="#hero" data-slide="0" class="nav-link text-gray-300 hover:text-blue-500 transition-colors">Inicio</a></li>
+                <li><a href="#intro" data-slide="1" class="nav-link text-gray-300 hover:text-blue-500 transition-colors">Intro</a></li>
+                <li><a href="#paradigma" data-slide="6" class="nav-link text-gray-300 hover:text-blue-500 transition-colors">El Cambio</a></li>
+                <li><a href="#pilares" data-slide="7" class="nav-link text-gray-300 hover:text-blue-500 transition-colors">Pilares</a></li>
+                <li><a href="#caso" data-slide="12" class="nav-link text-gray-300 hover:text-blue-500 transition-colors">Caso Práctico</a></li>
+                <li><a href="#conclusion" data-slide="16" class="nav-link text-gray-300 hover:text-blue-500 transition-colors">Conclusión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="presentation-container" class="relative w-full h-screen">
+
+        <!-- SLIDE 0 -->
+        <section id="hero" class="slide">
+            <div class="container mx-auto text-center flex flex-col justify-center items-center h-full">
+                <div class="animated-element" style="transition-delay: 200ms;">
+                    <h1 class="text-5xl md:text-8xl font-black text-white leading-tight text-shadow">El CIO como arquitecto de plataformas</h1>
+                </div>
+                <div class="animated-element mt-4" style="transition-delay: 400ms;">
+                    <p class="text-xl md:text-2xl text-gray-300 text-shadow">Repensando las TI para el negocio digital</p>
+                </div>
+                <div class="animated-element mt-24" style="transition-delay: 600ms;">
+                     <div>
+                        <p class="font-semibold text-lg text-gray-200 text-shadow">Fernando Ramos, CEO & Fundador, 2Win Consulting</p>
+                        <p class="text-md text-gray-400 text-shadow">CIO Summit 2025</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 1 -->
+        <section id="intro" class="slide">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="animated-element text-4xl font-bold mb-12 text-white text-shadow" style="transition-delay: 200ms;">La Encrucijada del CIO</h2>
+                <div class="flex flex-col md:flex-row gap-8 justify-center items-center">
+                    <div class="animated-element bg-gray-900/50 backdrop-blur-sm p-8 rounded-lg shadow-2xl shadow-black/30 w-full md:w-1/3 text-center border-t-8 border-gray-500" style="transition-delay: 400ms;">
+                        <h3 class="text-3xl font-bold mb-2 text-white">Gerente de Sistemas</h3>
+                        <p class="text-gray-400 text-lg">Guardián del zoológico tecnológico</p>
+                    </div>
+                    <div class="animated-element text-7xl font-black text-blue-500 text-shadow" style="transition-delay: 600ms;">VS</div>
+                    <div class="animated-element bg-gray-900/50 backdrop-blur-sm p-8 rounded-lg shadow-2xl shadow-black/30 w-full md:w-1/3 text-center border-t-8 border-blue-500" style="transition-delay: 800ms;">
+                        <h3 class="text-3xl font-bold mb-2 text-white">Arquitecto de Negocio</h3>
+                        <p class="text-gray-400 text-lg">Diseñador de un ecosistema vibrante</p>
+                    </div>
+                </div>
+                <p class="animated-element mt-16 max-w-4xl mx-auto text-2xl text-gray-300 text-shadow" style="transition-delay: 1000ms;">El rol tradicional es obsoleto. El cambio no es una opción, es una <span class="font-bold text-blue-500">necesidad de supervivencia</span> empresarial.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section id="agenda" class="slide">
+            <div class="container mx-auto px-6 text-left max-w-4xl">
+                <h2 class="animated-element text-4xl font-bold mb-12 text-white text-shadow">El Viaje de Hoy</h2>
+                <ul class="space-y-6">
+                    <li class="animated-element" style="transition-delay: 200ms;"><h3 class="text-3xl font-bold text-blue-400">El Porqué: <span class="text-gray-300">La Urgencia del Cambio</span></h3></li>
+                    <li class="animated-element" style="transition-delay: 400ms;"><h3 class="text-3xl font-bold text-blue-400">El Qué: <span class="text-gray-300">El Nuevo Paradigma de Plataformas</span></h3></li>
+                    <li class="animated-element" style="transition-delay: 600ms;"><h3 class="text-3xl font-bold text-blue-400">El Cómo: <span class="text-gray-300">El Blueprint del Arquitecto</span></h3></li>
+                    <li class="animated-element" style="transition-delay: 800ms;"><h3 class="text-3xl font-bold text-blue-400">La Prueba: <span class="text-gray-300">De la Teoría a la Realidad</span></h3></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section id="story" class="slide">
+             <div class="container mx-auto px-6 max-w-4xl">
+                <h2 class="animated-element text-4xl font-bold text-center mb-8 text-white text-shadow">Una Visión desde el 2015</h2>
+                <p class="animated-element text-2xl text-center text-gray-300" style="transition-delay: 200ms;">
+                    <span class="placeholder-text">"[SUGERENCIA DE ANÉCDOTA PERSONAL] Contar la historia del origen de 2Win. La convicción de que el futuro era cloud en 2015, adelantándose al mercado. Conectar esto con la visión del CIO como arquitecto."</span>
+                </p>
+             </div>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section id="old-world" class="slide">
+             <div class="container mx-auto px-6 text-center">
+                <h2 class="animated-element text-5xl font-black text-red-500 mb-8 text-shadow">El Mundo Antiguo se Quema</h2>
+                <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <div class="animated-element bg-gray-900/50 p-6 rounded-lg border border-red-500/50" style="transition-delay: 200ms;">
+                        <p class="text-6xl font-bold text-red-400 placeholder-text">[DATO 1]</p>
+                        <p class="text-xl text-gray-300 placeholder-text">[Insertar estadística de mercado sobre fracaso o complejidad de proyectos TI. Fuente: Gartner, Forrester, etc.]</p>
+                    </div>
+                     <div class="animated-element bg-gray-900/50 p-6 rounded-lg border border-red-500/50" style="transition-delay: 400ms;">
+                        <p class="text-6xl font-bold text-red-400 placeholder-text">[DATO 2]</p>
+                        <p class="text-xl text-gray-300 placeholder-text">[Insertar % de presupuesto de TI gastado en mantenimiento vs. innovación. Conectar con la falta de agilidad.]</p>
+                    </div>
+                     <div class="animated-element bg-gray-900/50 p-6 rounded-lg border border-red-500/50" style="transition-delay: 600ms;">
+                        <p class="text-6xl font-bold text-red-400 placeholder-text">[DATO 3]</p>
+                        <p class="text-xl text-gray-300 placeholder-text">[Insertar métrica de mercado sobre la lentitud del time-to-market en empresas con TI legacy.]</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section id="tsunami" class="slide">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="animated-element text-5xl font-black text-white mb-8 text-shadow">Y el Negocio Acelera...</h2>
+                <div class="space-y-6 max-w-3xl mx-auto">
+                    <p class="animated-element text-3xl text-gray-300" style="transition-delay: 200ms;">El cliente exige <span class="text-blue-400">Omnicanalidad</span>.</p>
+                    <p class="animated-element text-3xl text-gray-300" style="transition-delay: 400ms;">El mercado exige <span class="text-blue-400">Velocidad</span>.</p>
+                    <p class="animated-element text-3xl text-gray-300" style="transition-delay: 600ms;">El directorio exige <span class="text-blue-400">Data</span>.</p>
+                    <p class="animated-element text-4xl text-red-500 font-bold mt-12" style="transition-delay: 800ms;">Tu TI legacy no puede seguir el ritmo.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6 -->
+        <section id="paradigma" class="slide">
+            <div class="container mx-auto px-6">
+                <h2 class="animated-element text-4xl font-bold text-center mb-12 text-white text-shadow">De Administrar Silos a Diseñar Ecosistemas</h2>
+                <div class="grid md:grid-cols-2 gap-12 items-start max-w-6xl mx-auto">
+                    <div class="animated-element" style="transition-delay: 200ms;">
+                        <h3 class="text-3xl font-bold mb-4 text-center text-red-400">El Modelo Antiguo: "El Reino de los Silos"</h3>
+                        <div class="bg-gray-900/50 backdrop-blur-sm p-6 rounded-lg border-2 border-red-500/50">
+                            <p class="text-center mb-6 text-gray-400 text-lg">Islas de información, múltiples "verdades", gestión reactiva.</p>
+                            <div class="space-y-4">
+                                <div class="bg-gray-800 text-white p-4 rounded-md shadow-sm border border-dashed border-red-400 text-center">ERP On-premise</div>
+                                <div class="bg-gray-800 text-white p-4 rounded-md shadow-sm border border-dashed border-red-400 text-center">CRM</div>
+                                <div class="bg-gray-800 text-white p-4 rounded-md shadow-sm border border-dashed border-red-400 text-center">Excel</div>
+                                <div class="bg-gray-800 text-white p-4 rounded-md shadow-sm border border-dashed border-red-400 text-center">Sistema de Bodega</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="animated-element" style="transition-delay: 600ms;">
+                        <h3 class="text-3xl font-bold mb-4 text-center text-green-400">El Nuevo Paradigma: "La Plataforma Digital"</h3>
+                        <div class="bg-gray-900/50 backdrop-blur-sm p-6 rounded-lg border-2 border-green-500/50">
+                            <p class="text-center mb-6 text-gray-400 text-lg">Ecosistema conectado, única fuente de la verdad, visión 360°.</p>
+                            <div class="relative p-4 h-[250px] flex items-center justify-center">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="bg-blue-600 text-white w-36 h-36 rounded-full flex items-center justify-center font-bold text-center z-10 shadow-lg shadow-blue-500/20">Plataforma ERP Cloud</div>
+                                </div>
+                                <div class="relative w-full h-56">
+                                    <div class="absolute top-0 left-0 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700">E-commerce</div>
+                                    <div class="absolute top-0 right-0 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700">WMS</div>
+                                    <div class="absolute bottom-0 left-0 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700">Business Intelligence</div>
+                                    <div class="absolute bottom-0 right-0 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700">Facturación Electrónica</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section id="pilares_intro" class="slide">
+            <div class="container mx-auto px-6 text-center">
+                 <h2 class="animated-element text-4xl font-bold text-white text-shadow">El Blueprint del Arquitecto</h2>
+                 <p class="animated-element text-2xl text-gray-300 mt-4" style="transition-delay: 200ms;">4 principios para construir la nueva TI.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 8 -->
+        <section id="pilar1" class="slide">
+             <div class="container mx-auto px-6 text-center max-w-4xl">
+                <p class="animated-element text-2xl text-blue-400">PILAR 1</p>
+                <h2 class="animated-element text-6xl font-black text-white my-4 text-shadow" style="transition-delay: 200ms;">Núcleo Unificado y Flexible</h2>
+                <p class="animated-element text-2xl text-gray-300" style="transition-delay: 400ms;">El cimiento es una plataforma ERP cloud nativa. Nace conectada, es escalable y te libera de la tiranía de las actualizaciones y el hardware. <span class="font-bold text-white">Es la única fuente de la verdad para construir todo lo demás.</span></p>
+             </div>
+        </section>
+        
+        <!-- SLIDE 9 -->
+        <section id="pilar2" class="slide">
+             <div class="container mx-auto px-6 text-center max-w-4xl">
+                <p class="animated-element text-2xl text-blue-400">PILAR 2</p>
+                <h2 class="animated-element text-6xl font-black text-white my-4 text-shadow" style="transition-delay: 200ms;">APIs como Lenguaje Universal</h2>
+                <p class="animated-element text-2xl text-gray-300" style="transition-delay: 400ms;">Las APIs son las avenidas de tu plataforma. Conectan lo mejor del mercado (Best-of-Breed) a un núcleo fuerte. <span class="font-bold text-white">Tu estrategia de APIs es tu estrategia de negocio.</span></p>
+             </div>
+        </section>
+
+        <!-- SLIDE 10 -->
+        <section id="pilar3" class="slide">
+             <div class="container mx-auto px-6 text-center max-w-4xl">
+                <p class="animated-element text-2xl text-blue-400">PILAR 3</p>
+                <h2 class="animated-element text-6xl font-black text-white my-4 text-shadow" style="transition-delay: 200ms;">La Data como Activo</h2>
+                <p class="animated-element text-2xl text-gray-300" style="transition-delay: 400ms;">La data debe fluir en tiempo real, como el torrente sanguíneo. No se extrae para reportar el pasado; habilita dashboards para <span class="font-bold text-white">decidir sobre el futuro, sobre el AHORA.</span></p>
+             </div>
+        </section>
+
+        <!-- SLIDE 11 -->
+        <section id="pilar4" class="slide">
+             <div class="container mx-auto px-6 text-center max-w-4xl">
+                <p class="animated-element text-2xl text-blue-400">PILAR 4</p>
+                <h2 class="animated-element text-6xl font-black text-white my-4 text-shadow" style="transition-delay: 200ms;">Mentalidad de "Producto"</h2>
+                <p class="animated-element text-2xl text-gray-300" style="transition-delay: 400ms;">Tu plataforma de negocio nunca "termina", es un producto vivo que evoluciona. La implementación es solo el día uno; <span class="font-bold text-white">el valor real está en la mejora continua.</span></p>
+             </div>
+        </section>
+
+        <!-- SLIDE 12 -->
+        <section id="caso_intro" class="slide">
+            <div class="container mx-auto px-6 text-center">
+                 <h2 class="animated-element text-4xl font-bold text-white text-shadow placeholder-text">[NOMBRE DEL CASO DE ÉXITO O INDUSTRIA]</h2>
+                 <p class="animated-element text-2xl text-gray-300 mt-4 placeholder-text" style="transition-delay: 200ms;">[Breve descripción del cliente y su transformación. Ej: "De manufactura local a exportador conectado."]</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 13 -->
+        <section id="caso_challenge" class="slide">
+            <div class="container mx-auto px-6 max-w-4xl">
+                <h2 class="animated-element text-4xl font-bold text-center mb-8 text-red-400 text-shadow">El Desafío</h2>
+                <ul class="space-y-4 text-2xl text-gray-300 text-center list-none placeholder-text">
+                    <li class="animated-element" style="transition-delay: 200ms;">[Desafío clave #1: Ej. Procesos manuales, falta de visibilidad]</li>
+                    <li class="animated-element" style="transition-delay: 400ms;">[Desafío clave #2: Ej. Sistemas obsoletos, silos de información]</li>
+                    <li class="animated-element" style="transition-delay: 600ms;">[Desafío clave #3: Ej. Incapacidad para escalar o expandirse]</li>
+                    <li class="animated-element" style="transition-delay: 800ms;">[Amenaza de negocio: Ej. Perder cuota de mercado, ineficiencia operativa]</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SLIDE 14 -->
+        <section id="caso_solution" class="slide">
+            <div class="container mx-auto px-6 max-w-4xl text-center">
+                 <h2 class="animated-element text-4xl font-bold mb-8 text-green-400 text-shadow">La Solución: Una Plataforma</h2>
+                 <p class="animated-element text-2xl text-gray-300 mb-8" style="transition-delay: 200ms;">No compramos sistemas; construimos su plataforma de crecimiento regional.</p>
+                 <div class="animated-element" style="transition-delay: 400ms;">
+                    <div class="relative p-4 h-[300px] flex items-center justify-center">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="bg-blue-600 text-white w-40 h-40 rounded-full flex items-center justify-center font-bold text-center z-10 shadow-lg shadow-blue-500/20">Oracle NetSuite</div>
+                        </div>
+                        <div class="relative w-full h-64">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-8 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700 placeholder-text">[Sistema 1]</div>
+                            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-8 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700 placeholder-text">[Sistema 2]</div>
+                            <div class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-8 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700 placeholder-text">[Sistema 3]</div>
+                            <div class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-8 bg-gray-800 text-white p-3 rounded-md shadow-sm border border-gray-700 placeholder-text">[Sistema 4]</div>
+                        </div>
+                    </div>
+                     <p class="placeholder-text mt-4">[Personalizar el diagrama con los sistemas específicos que se integraron.]</p>
+                 </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 15 -->
+        <section id="caso_results" class="slide">
+            <div class="container mx-auto px-6">
+                <h2 class="animated-element text-4xl font-bold text-center mb-12 text-white text-shadow">Resultados Reales</h2>
+                <div class="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
+                    <div class="animated-element" style="transition-delay: 200ms;">
+                        <div class="grid grid-cols-2 gap-6 text-center">
+                            <div class="bg-gray-900/50 backdrop-blur-sm p-6 rounded-lg">
+                                <span class="text-5xl font-bold text-blue-500" data-counter="12">0</span>
+                                <p class="text-gray-400 mt-2 text-lg placeholder-text">[MÉTRICA 1: TIEMPO]</p>
+                            </div>
+                            <div class="bg-gray-900/50 backdrop-blur-sm p-6 rounded-lg">
+                                <span class="text-5xl font-bold text-blue-500" data-counter="50">0</span><span class="text-4xl font-bold text-blue-500">%</span>
+                                <p class="text-gray-400 mt-2 text-lg placeholder-text">[MÉTRICA 2: EFICIENCIA]</p>
+                            </div>
+                            <div class="bg-blue-500/10 backdrop-blur-sm p-6 rounded-lg col-span-2 border border-blue-500/30">
+                                <p class="text-3xl font-bold text-blue-400 placeholder-text">[LOGRO DE NEGOCIO]</p>
+                                <p class="text-blue-500 mt-2 text-lg placeholder-text">[Ej: Expansión a nuevo mercado, Aumento de ventas]</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="animated-element" style="transition-delay: 600ms;">
+                        <h3 class="text-2xl font-semibold text-center mb-4 text-white text-shadow placeholder-text">[KPI PRINCIPAL, EJ: HORAS CIERRE CONTABLE]</h3>
+                        <div class="chart-container">
+                            <canvas id="caseStudyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SLIDE 16 -->
+        <section id="takeaways" class="slide">
+            <div class="container mx-auto px-6 text-left max-w-4xl">
+                <h2 class="animated-element text-4xl font-bold mb-12 text-white text-shadow">El Nuevo Mandato del CIO</h2>
+                <ul class="space-y-6">
+                    <li class="animated-element" style="transition-delay: 200ms;"><p class="text-3xl"><span class="font-bold text-blue-400">1.</span> Dejar de comprar software, empezar a <span class="text-white">diseñar plataformas</span>.</p></li>
+                    <li class="animated-element" style="transition-delay: 400ms;"><p class="text-3xl"><span class="font-bold text-blue-400">2.</span> Dejar de ser un centro de costo, pasar a ser el <span class="text-white">motor de ingresos</span>.</p></li>
+                    <li class="animated-element" style="transition-delay: 600ms;"><p class="text-3xl"><span class="font-bold text-blue-400">3.</span> Dejar de ser el "Chief Information Officer", convertirse en el <span class="text-white">"Chief Acceleration Officer"</span>.</p></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SLIDE 17 -->
+        <section id="conclusion" class="slide bg-black/50">
+            <div class="container mx-auto px-6 text-center flex flex-col justify-center items-center h-full">
+                 <div class="animated-element" style="transition-delay: 200ms;">
+                    <h2 class="text-5xl md:text-8xl font-black text-white text-shadow">Dejen de administrar cajas.</h2>
+                </div>
+                <div class="animated-element mt-4" style="transition-delay: 600ms;">
+                    <h2 class="text-5xl md:text-8xl font-black text-blue-500 text-shadow">Empiecen a construir imperios.</h2>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SLIDE 18 -->
+        <section id="contacto" class="slide">
+             <div class="container mx-auto px-6 text-center">
+                <h3 class="animated-element text-6xl font-bold text-white text-shadow">Gracias.</h3>
+                <h3 class="animated-element text-3xl font-bold mt-12 text-white text-shadow" style="transition-delay: 200ms;">Contacta con Nosotros</h3>
+                <p class="animated-element mt-4 text-2xl text-gray-300 text-shadow" style="transition-delay: 400ms;">Fernando Ramos | fernando.ramos@2win.cl</p>
+                <p class="animated-element text-xl text-gray-400 text-shadow" style="transition-delay: 600ms;">www.2win.cl | LinkedIn: /company/2win-consulting</p>
+                <p class="animated-element mt-12 text-md text-gray-500" style="transition-delay: 800ms;">&copy; 2025 2Win Consulting. Todos los derechos reservados.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 3D Background Setup ---
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // Subtle Particles
+            const particleCount = 8000;
+            const particles = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 40;
+            }
+            particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const particleMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.008 });
+            const particleSystem = new THREE.Points(particles, particleMaterial);
+            scene.add(particleSystem);
+
+            // Texture Loader
+            const loader = new THREE.TextureLoader();
+
+            // Earth Group
+            const earthGroup = new THREE.Group();
+            earthGroup.rotation.z = -23.4 * Math.PI / 180; // Axial tilt
+            scene.add(earthGroup);
+
+            // 3D Earth
+            const earthGeometry = new THREE.SphereGeometry(1.5, 64, 64);
+            const earthMaterial = new THREE.MeshPhongMaterial({
+                map: loader.load('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthmap1k.jpg'),
+                bumpMap: loader.load('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthbump1k.jpg'),
+                bumpScale: 0.02,
+                specularMap: loader.load('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthspec1k.jpg'),
+                specular: new THREE.Color('white')
+            });
+            const earth = new THREE.Mesh(earthGeometry, earthMaterial);
+            earthGroup.add(earth);
+
+            // Clouds
+            const cloudGeometry = new THREE.SphereGeometry(1.51, 64, 64);
+            const cloudMaterial = new THREE.MeshPhongMaterial({
+                map: loader.load('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthcloudmap.jpg'),
+                alphaMap: loader.load('https://raw.githubusercontent.com/jeromeetienne/threex.planets/master/images/earthcloudmaptrans.jpg'),
+                transparent: true,
+                opacity: 0.8
+            });
+            const clouds = new THREE.Mesh(cloudGeometry, cloudMaterial);
+            earthGroup.add(clouds);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 1.2);
+            pointLight.position.set(5, 3, 5);
+            scene.add(pointLight);
+            
+            camera.position.z = 5;
+
+            // --- Camera & Animation Targets ---
+            const slideTargets = [
+                // Intro
+                { camPos: new THREE.Vector3(0, 0, 5), earthRot: new THREE.Euler(0, 0, 0) }, // 0 Hero
+                { camPos: new THREE.Vector3(3, 2, 4), earthRot: new THREE.Euler(0, 0.5, 0) }, // 1 Intro
+                { camPos: new THREE.Vector3(-3, 2, 4.5), earthRot: new THREE.Euler(0, 1, 0) }, // 2 Agenda
+                { camPos: new THREE.Vector3(0, -3, 4), earthRot: new THREE.Euler(0, 1.5, 0) }, // 3 Story
+                // The "Why"
+                { camPos: new THREE.Vector3(4, -1, 4), earthRot: new THREE.Euler(0, 2.5, 0) }, // 4 Old World
+                { camPos: new THREE.Vector3(-4, 1, 4), earthRot: new THREE.Euler(0, 3, 0) }, // 5 Tsunami
+                // The "What"
+                { camPos: new THREE.Vector3(-3, -2, 4), earthRot: new THREE.Euler(0, 4, 0) }, // 6 Paradigma
+                // The "How"
+                { camPos: new THREE.Vector3(0, 3, 4.5), earthRot: new THREE.Euler(0, 4.5, 0) }, // 7 Pilares Intro
+                { camPos: new THREE.Vector3(2, 2, 4), earthRot: new THREE.Euler(0, 5, 0) }, // 8 Pilar 1
+                { camPos: new THREE.Vector3(-2, 2, 4), earthRot: new THREE.Euler(0, 5.5, 0) }, // 9 Pilar 2
+                { camPos: new THREE.Vector3(2, -2, 4), earthRot: new THREE.Euler(0, 6, 0) }, // 10 Pilar 3
+                { camPos: new THREE.Vector3(-2, -2, 4), earthRot: new THREE.Euler(0, 6.5, 0) }, // 11 Pilar 4
+                // The "Proof"
+                { camPos: new THREE.Vector3(4, 0, 4.5), earthRot: new THREE.Euler(0, 7.5, 0) }, // 12 Caso Intro
+                { camPos: new THREE.Vector3(3, 3, 4), earthRot: new THREE.Euler(0, 8, 0) }, // 13 Challenge
+                { camPos: new THREE.Vector3(-3, 3, 4), earthRot: new THREE.Euler(0, 8.5, 0) }, // 14 Solution
+                { camPos: new THREE.Vector3(0, -4, 4), earthRot: new THREE.Euler(0, 9, 0) }, // 15 Results
+                // Conclusion
+                { camPos: new THREE.Vector3(0, 0, 4), earthRot: new THREE.Euler(0, 10, 0) }, // 16 Takeaways
+                { camPos: new THREE.Vector3(0, 0, 3.5), earthRot: new THREE.Euler(0, 10.5, 0) }, // 17 Conclusion
+                { camPos: new THREE.Vector3(0, 0, 5), earthRot: new THREE.Euler(0, 11, 0) } // 18 Contacto
+            ];
+            let currentTargetIndex = 0;
+            
+            function animate3D() {
+                requestAnimationFrame(animate3D);
+                particleSystem.rotation.y += 0.0001;
+                earth.rotation.y += 0.0005;
+                clouds.rotation.y += 0.0006;
+
+                if (slideTargets[currentTargetIndex]) {
+                    const target = slideTargets[currentTargetIndex];
+                    camera.position.lerp(target.camPos, 0.05);
+                    earthGroup.rotation.y = THREE.MathUtils.lerp(earthGroup.rotation.y, target.earthRot.y, 0.05);
+                }
+
+                camera.lookAt(scene.position);
+                renderer.render(scene, camera);
+            }
+            animate3D();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // --- Slide Navigation ---
+            const slides = document.querySelectorAll('.slide');
+            const navLinks = document.querySelectorAll('.nav-link');
+            let currentSlide = 0;
+            
+            function goToSlide(slideIndex) {
+                if (slideIndex < 0 || slideIndex >= slides.length) return;
+
+                if (slides[currentSlide]) {
+                    slides[currentSlide].classList.remove('active');
+                    slides[currentSlide].classList.add('exit');
+                     setTimeout(() => {
+                        if (slides[currentSlide]) slides[currentSlide].classList.remove('exit');
+                    }, 800);
+                }
+                
+                currentSlide = slideIndex;
+                currentTargetIndex = slideIndex;
+                const newSlide = slides[currentSlide];
+                newSlide.classList.add('active');
+                
+                updateNav();
+                triggerSlideAnimations(newSlide);
+            }
+
+            function updateNav() {
+                navLinks.forEach(link => link.classList.remove('active'));
+                const slideId = slides[currentSlide].id;
+                
+                let activeLink;
+                if(slideId.startsWith('pilar') || slideId.endsWith('_intro')) {
+                    const baseId = slideId.startsWith('pilar') ? 'pilares' : slideId.replace('_intro', '');
+                    activeLink = document.querySelector(`.nav-link[href="#${baseId}"]`);
+                } else if(slideId.includes('caso')) {
+                     activeLink = document.querySelector(`.nav-link[href="#caso"]`);
+                }
+                else {
+                    activeLink = document.querySelector(`.nav-link[href="#${slideId}"]`);
+                }
+
+                if (activeLink) activeLink.classList.add('active');
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    goToSlide(currentSlide + 1);
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    goToSlide(currentSlide - 1);
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToSlide(parseInt(e.target.dataset.slide));
+                });
+            });
+            
+            // Initial setup
+            slides[0].classList.add('active');
+            updateNav();
+            triggerSlideAnimations(slides[0]);
+
+            // --- Slide-Specific Animations ---
+            let chartInstance = null;
+            function triggerSlideAnimations(slide) {
+                if (slide.id === 'caso_results') {
+                    animateCounters(slide);
+                    renderChart(slide);
+                }
+            }
+
+            function animateCounters(slide) {
+                const counters = slide.querySelectorAll('[data-counter]');
+                counters.forEach(counter => {
+                    // Reset animation flag to allow re-animating if slide is revisited
+                    counter.dataset.animated = 'false';
+                    if (counter.dataset.animated === 'true') return;
+                    counter.dataset.animated = 'true';
+                    let currentValue = 0;
+                    const target = +counter.dataset.counter;
+                    const increment = target / 100;
+                    const update = () => {
+                        if (currentValue < target) {
+                            currentValue += increment;
+                            counter.innerText = Math.ceil(currentValue);
+                            requestAnimationFrame(update);
+                        } else {
+                            counter.innerText = target;
+                        }
+                    };
+                    update();
+                });
+            }
+
+            function renderChart(slide) {
+                const chartCanvas = slide.querySelector('#caseStudyChart');
+                if (chartCanvas) {
+                    if(chartInstance) chartInstance.destroy(); 
+                    Chart.defaults.color = '#9ca3af'; 
+                    Chart.defaults.borderColor = '#4b5563';
+                    
+                    // DATOS DEL GRÁFICO - ¡MODIFICAR AQUÍ!
+                    // Reemplazar 'Valor Antes' y 'Valor Después' con las etiquetas correspondientes al KPI.
+                    // Reemplazar los números en `data` con los valores reales del caso de éxito.
+                    const labels = ["Situación Anterior", "Con Plataforma"];
+                    const data = [100, 40]; // <-- [VALOR ANTES, VALOR DESPUÉS]
+                    const label = '[INDICADOR CLAVE. Ej: Horas para Cierre]';
+
+                    chartInstance = new Chart(chartCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: label,
+                                data: data,
+                                backgroundColor: ['rgba(239, 68, 68, 0.6)', 'rgba(59, 130, 246, 0.6)'],
+                                borderColor: ['rgba(239, 68, 68, 1)', 'rgba(59, 130, 246, 1)'],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: { duration: 1500 },
+                            scales: { y: { beginAtZero: true, grid: { color: '#374151' }, ticks: { color: '#d1d5db'} }, x: { grid: { display: false }, ticks: { color: '#d1d5db'} } },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
